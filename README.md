@@ -37,6 +37,11 @@ Las Functions y la base de datos **no funcionan con «arrastrar y soltar»**: ha
 
 Opcional: variable de entorno `IP_SALT` con un texto aleatorio (para el hash anti-abuso).
 
+## AdSense
+`node scripts/adsense.mjs pub-XXXXXXXXXXXXXXXX` crea `ads.txt`, añade la metaetiqueta de
+verificación y pone el código de anuncios solo en los artículos de `blog/`.
+Al añadir un artículo: vuelve a ejecutarlo y actualiza `blog/index.html` y `sitemap.xml`.
+
 ## Editar contenido
 - Textos del portfolio: `data-i18n` en `index.html` (ES) y la misma clave en `js/i18n.js` (EN).
 - CV (texto y juego a la vez): `js/cv-data.js`.

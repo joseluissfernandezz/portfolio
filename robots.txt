@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joseluisportfolio.netlify.app/sitemap.xml

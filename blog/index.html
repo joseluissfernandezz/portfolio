@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blog · José Luis Fernández</title>
+  <meta name="description" content="Artículos sobre desarrollo web y backend a partir del código real de mis proyectos." />
+  <link rel="canonical" href="https://joseluisportfolio.netlify.app/blog/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Blog · José Luis Fernández" />
+  <meta property="og:description" content="Artículos sobre desarrollo web y backend a partir del código real de mis proyectos." />
+  <meta property="og:url" content="https://joseluisportfolio.netlify.app/blog/" />
+  <meta property="og:image" content="https://joseluisportfolio.netlify.app/assets/img/profile.jpg" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <meta name="google-adsense-account" content="ca-pub-1775042615064435" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="page-bar">
+    <div class="container page-bar__inner">
+      <a href="/" class="logo" aria-label="Inicio"><span class="logo__mark">JL</span><span class="logo__text">fernandez<span class="accent">.dev</span></span></a>
+      <nav aria-label="Principal">
+        <a href="/">Portfolio</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <a href="/cv.html">CV</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container page-main">
+    <article class="prose">
+<h1>Blog</h1>
+<p>Notas técnicas sobre lo que construyo: qué decisiones hay detrás, el código que las resuelve y qué haría de otra forma. Los primeros ejemplos salen de esta misma web.</p>
+<ul class="post-list">
+<li><h2><a href="/blog/ranking-con-netlify-blobs.html">Un ranking global sin base de datos: Netlify Functions y Blobs</a></h2><p>Cómo funciona la API del ranking de mi juego de memoria: validación en servidor, tokens para firmar la partida y los límites de guardar todo en un documento JSON.</p></li>
+<li><h2><a href="/blog/formulario-de-contacto-con-api-propia.html">Un formulario de contacto que no pierde mensajes</a></h2><p>Cómo está hecho el formulario de contacto de mi web: validación doble, campo trampa contra bots, límite por IP y guardar el mensaje antes de enviar el email.</p></li>
+<li><h2><a href="/blog/web-bilingue-sin-framework.html">Una web bilingüe con modo oscuro y sin framework</a></h2><p>Traducciones con atributos data, tema claro y oscuro sin parpadeo y qué se pierde en SEO al traducir en el navegador. Con el código de mi portfolio.</p></li>
+</ul>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 José Luis Fernández Solís</p>
+      <nav class="footer__links" aria-label="Pie"><a href="/blog/">Blog</a><a href="/privacidad.html">Privacidad</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Blog, privacidad y 404 (usa los tokens de styles.css) */
+.page-main { padding: 48px 0 80px; }
+.page-bar { border-bottom: 1px solid var(--border); }
+.page-bar__inner { min-height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.page-bar nav { display: flex; gap: 20px; font-size: 14.5px; color: var(--muted); flex-wrap: wrap; }
+.page-bar nav a:hover, .page-bar nav a[aria-current] { color: var(--text); }
+.prose { max-width: 720px; margin-inline: auto; overflow-wrap: break-word; }
+.prose h1 { font-size: clamp(1.9rem, 5vw, 2.7rem); margin-bottom: 16px; }
+.prose h2 { font-size: 1.45rem; margin: 2.2em 0 .6em; }
+.prose p, .prose li { font-size: 1.04rem; }
+.prose li { margin-bottom: .45em; }
+.prose p a, .prose li a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+.prose pre { background: var(--code-bg); color: #e7ecf3; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 18px; overflow-x: auto; line-height: 1.55; }
+.prose pre code { background: none; padding: 0; font-size: 13.5px; }
+.prose .prose__meta { color: var(--muted); font-size: 14px; margin-bottom: 2em; }
+.post-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 18px; }
+.post-list li { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 24px; }
+.post-list h2 { margin: 0 0 8px; font-size: 1.3rem; }
+.post-list li h2 a { color: var(--text); text-decoration: none; }
+.post-list li h2 a:hover { color: var(--accent); }
+.post-list p { margin: 0; color: var(--muted); }
+.footer__links { display: flex; gap: 18px; color: var(--muted); }
+.footer__links a:hover { color: var(--text); }

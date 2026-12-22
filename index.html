@@ -6,15 +6,18 @@
   <title>José Luis Fernández · Java Backend Developer</title>
   <meta name="description" content="Portfolio de José Luis Fernández Solís, desarrollador backend Java (Spring Boot, SQL Server, JDBC) en Sabadell, Barcelona." />
   <meta name="theme-color" content="#0b0f17" />
+  <link rel="canonical" href="https://joseluisportfolio.netlify.app/" />
+  <meta property="og:url" content="https://joseluisportfolio.netlify.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="José Luis Fernández · Java Backend Developer" />
   <meta property="og:description" content="Backend Java & SQL. ERP contable y fiscal, Spring Boot, SQL Server." />
-  <meta property="og:image" content="assets/img/profile.jpg" />
+  <meta property="og:image" content="https://joseluisportfolio.netlify.app/assets/img/profile.jpg" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/pages.css" />
   <script>
     // Aplica tema e idioma guardados antes de pintar (evita parpadeo)
     try {
@@ -34,6 +37,7 @@
     "knowsAbout": ["Java", "Spring Boot", "SQL Server", "JDBC", "Hibernate", "Git"]
   }
   </script>
+  <meta name="google-adsense-account" content="ca-pub-1775042615064435" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Saltar al contenido</a>
@@ -54,6 +58,7 @@
         <a href="#proyectos" data-i18n="nav.projects">Proyectos</a>
         <a href="#skills" data-i18n="nav.skills">Skills</a>
         <a href="#playground" data-i18n="nav.play">Playground</a>
+        <a href="/blog/">Blog</a>
         <a href="#contacto" class="nav__cta" data-i18n="nav.contact">Contacto</a>
       </nav>
 
@@ -494,6 +499,7 @@
               <label for="f-msg" data-i18n="form.msg">Mensaje</label>
             </div>
             <button class="btn btn--primary btn--block" type="submit" data-i18n="form.send">Enviar mensaje</button>
+            <p class="form__status" data-i18n="form.privacy">Usaré tus datos solo para responderte y evitar abusos. <a href="/privacidad.html">Política de privacidad</a>.</p>
             <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -505,6 +511,7 @@
     <div class="container footer__inner">
       <p>© <span id="year"></span> José Luis Fernández Solís</p>
       <p class="mono muted" data-i18n="footer.made">Hecho a mano con HTML, CSS y JavaScript</p>
+      <nav class="footer__links" aria-label="Pie"><a href="/blog/">Blog</a><a href="/privacidad.html" data-i18n="footer.privacy">Privacidad</a></nav>
       <a href="#inicio" class="to-top" aria-label="Volver arriba">↑</a>
     </div>
   </footer>

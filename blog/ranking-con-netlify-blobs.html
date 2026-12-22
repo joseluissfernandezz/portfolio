@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Un ranking global sin base de datos: Netlify Functions y Blobs</title>
+  <meta name="description" content="Cómo funciona la API del ranking de mi juego de memoria: validación en servidor, tokens para firmar la partida y los límites de guardar todo en un documento JSON." />
+  <link rel="canonical" href="https://joseluisportfolio.netlify.app/blog/ranking-con-netlify-blobs" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Un ranking global sin base de datos: Netlify Functions y Blobs" />
+  <meta property="og:description" content="Cómo funciona la API del ranking de mi juego de memoria: validación en servidor, tokens para firmar la partida y los límites de guardar todo en un documento JSON." />
+  <meta property="og:url" content="https://joseluisportfolio.netlify.app/blog/ranking-con-netlify-blobs" />
+  <meta property="og:image" content="https://joseluisportfolio.netlify.app/assets/img/profile.jpg" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":"Un ranking global sin base de datos: Netlify Functions y Blobs","description":"Cómo funciona la API del ranking de mi juego de memoria: validación en servidor, tokens para firmar la partida y los límites de guardar todo en un documento JSON.","datePublished":"2026-12-22","inLanguage":"es","mainEntityOfPage":"https://joseluisportfolio.netlify.app/blog/ranking-con-netlify-blobs","author":{"@type":"Person","name":"José Luis Fernández Solís","url":"https://joseluisportfolio.netlify.app/"}}
+  </script>
+  <meta name="google-adsense-account" content="ca-pub-1775042615064435" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1775042615064435" crossorigin="anonymous"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="page-bar">
+    <div class="container page-bar__inner">
+      <a href="/" class="logo" aria-label="Inicio"><span class="logo__mark">JL</span><span class="logo__text">fernandez<span class="accent">.dev</span></span></a>
+      <nav aria-label="Principal">
+        <a href="/">Portfolio</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <a href="/cv.html">CV</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container page-main">
+    <article class="prose">
+<h1>Un ranking global sin base de datos: Netlify Functions y Blobs</h1>
+<p class="prose__meta">José Luis Fernández · <time datetime="2026-12-22">22 de diciembre de 2026</time></p>
+<p>En mi portfolio hay un juego de memoria con un ranking compartido entre todos los visitantes. La primera versión guardaba los datos en una base de datos; la actual usa <strong>Netlify Blobs</strong>, un almacén de clave y valor. En este artículo explico cómo está montada la API y qué problemas tiene este enfoque.</p>
+<h2>Tres operaciones, una ruta</h2>
+<p>Todo pasa por <code>/api/games</code>, y el método HTTP decide qué ocurre:</p>
+<ul><li><code>GET</code> devuelve las diez mejores marcas.</li><li><code>POST</code> registra una partida terminada y responde con su identificador, un token y el puesto que ocuparía.</li><li><code>PATCH</code> pone nombre a una partida ya registrada.</li></ul>
+<p>Separar «terminar» de «firmar» permite enseñar primero al jugador en qué puesto quedaría y pedirle el nombre después. Si no quiere firmar, la partida cuenta en el total, pero no aparece en el ranking.</p>
+<h2>El token evita que firmes la partida de otro</h2>
+<p>Los identificadores son números consecutivos, así que son fáciles de adivinar. Si bastara con el identificador para poner nombre, cualquiera podría firmar partidas ajenas. Por eso el servidor genera un UUID aleatorio al registrar la partida y solo se lo entrega a quien la ha jugado:</p>
+<pre tabindex="0"><code>const game = db.games.find(g =&gt;
+  g.id === id &amp;&amp;
+  g.token === token &amp;&amp;
+  !g.name &amp;&amp;
+  Date.now() - g.at &lt; 30 * 60e3
+);</code></pre>
+<p>La condición comprueba cuatro cosas a la vez: que la partida existe, que el token es el suyo, que nadie la ha firmado todavía y que no han pasado más de 30 minutos.</p>
+<h2>No te fíes del navegador</h2>
+<p>El juego se ejecuta en el navegador, de modo que cualquiera puede llamar a la API con los números que quiera. El servidor rechaza lo que es imposible: el tablero tiene ocho parejas, así que nadie puede terminar en menos de ocho movimientos.</p>
+<pre tabindex="0"><code>if (!Number.isInteger(moves) || moves &lt; PAIRS || moves &gt; 300)
+  return error(400, 'Invalid moves');
+if (!Number.isInteger(seconds) || seconds &lt; 4 || seconds &gt; 3600)
+  return error(400, 'Invalid time');</code></pre>
+<p>Esto no impide las trampas. Alguien puede enviar ocho movimientos y diez segundos sin haber jugado, y el servidor lo aceptará. Para evitarlo de verdad, el servidor tendría que repartir las cartas y validar cada jugada. Para un minijuego en un portfolio no compensa; en un juego con premios sería imprescindible.</p>
+<h2>El punto débil: dos escrituras a la vez</h2>
+<p>Todas las partidas están en un único documento JSON. Registrar una consiste en leer el documento, añadir la partida y volver a guardarlo entero. Si dos personas terminan en el mismo instante, puede pasar esto:</p>
+<ol><li>La petición A lee el documento.</li><li>La petición B lee el mismo documento.</li><li>A guarda su versión.</li><li>B guarda la suya, que no contiene la partida de A.</li></ol>
+<p>La partida de A se pierde. La consistencia fuerte no lo soluciona: garantiza que lees lo último que se guardó, no que nadie escriba entre tu lectura y tu escritura. En una base de datos relacional, cada partida sería un <code>INSERT</code> independiente y una no borraría la otra.</p>
+<h2>Cuándo usaría cada opción</h2>
+<p>Con pocas visitas, un documento JSON es suficiente y no hay esquema ni conexiones que mantener. Me pasaría a una base de datos en cuanto se diera alguna de estas condiciones: escrituras simultáneas frecuentes, consultas con filtros o datos cuya pérdida importe.</p>
+<p>Para que el documento no crezca sin control, cada escritura conserva solo las 50 mejores partidas firmadas y las que siguen pendientes de firma durante 30 minutos.</p>
+<p><a href="/blog/">← Todos los artículos</a></p>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 José Luis Fernández Solís</p>
+      <nav class="footer__links" aria-label="Pie"><a href="/blog/">Blog</a><a href="/privacidad.html">Privacidad</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Una web bilingüe con modo oscuro y sin framework</title>
+  <meta name="description" content="Traducciones con atributos data, tema claro y oscuro sin parpadeo y qué se pierde en SEO al traducir en el navegador. Con el código de mi portfolio." />
+  <link rel="canonical" href="https://joseluisportfolio.netlify.app/blog/web-bilingue-sin-framework" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Una web bilingüe con modo oscuro y sin framework" />
+  <meta property="og:description" content="Traducciones con atributos data, tema claro y oscuro sin parpadeo y qué se pierde en SEO al traducir en el navegador. Con el código de mi portfolio." />
+  <meta property="og:url" content="https://joseluisportfolio.netlify.app/blog/web-bilingue-sin-framework" />
+  <meta property="og:image" content="https://joseluisportfolio.netlify.app/assets/img/profile.jpg" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":"Una web bilingüe con modo oscuro y sin framework","description":"Traducciones con atributos data, tema claro y oscuro sin parpadeo y qué se pierde en SEO al traducir en el navegador. Con el código de mi portfolio.","datePublished":"2026-12-22","inLanguage":"es","mainEntityOfPage":"https://joseluisportfolio.netlify.app/blog/web-bilingue-sin-framework","author":{"@type":"Person","name":"José Luis Fernández Solís","url":"https://joseluisportfolio.netlify.app/"}}
+  </script>
+  <meta name="google-adsense-account" content="ca-pub-1775042615064435" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1775042615064435" crossorigin="anonymous"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="page-bar">
+    <div class="container page-bar__inner">
+      <a href="/" class="logo" aria-label="Inicio"><span class="logo__mark">JL</span><span class="logo__text">fernandez<span class="accent">.dev</span></span></a>
+      <nav aria-label="Principal">
+        <a href="/">Portfolio</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <a href="/cv.html">CV</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container page-main">
+    <article class="prose">
+<h1>Una web bilingüe con modo oscuro y sin framework</h1>
+<p class="prose__meta">José Luis Fernández · <time datetime="2026-12-22">22 de diciembre de 2026</time></p>
+<p>Mi portfolio anterior estaba hecho con React. El actual es HTML, CSS y JavaScript sin paso de compilación, y aun así cambia entre español e inglés y entre tema claro y oscuro. Estas son las piezas que lo hacen posible.</p>
+<h2>El español vive en el HTML</h2>
+<p>Cada texto traducible lleva un atributo con su clave. El contenido en español ya está escrito en la página:</p>
+<pre tabindex="0"><code>&lt;h2 data-i18n="about.title"&gt;Sobre mí&lt;/h2&gt;</code></pre>
+<p>Al cargar, el script recorre esos elementos y guarda el español en un objeto. El inglés está en un archivo aparte. Cambiar de idioma consiste en volver a recorrer los elementos y sustituir el contenido:</p>
+<pre tabindex="0"><code>document.querySelectorAll('[data-i18n]').forEach(el =&gt; {
+  const v = lang === 'en' ? EN[el.dataset.i18n] : ES[el.dataset.i18n];
+  if (v != null) el.innerHTML = v;
+});</code></pre>
+<p>La ventaja es que los textos en español ya están en el HTML que recibe el navegador, y que cada uno se escribe en un solo sitio. La comprobación <code>v != null</code> también importa: si falta una traducción, el texto se queda como estaba en vez de desaparecer.</p>
+<p>Se usa <code>innerHTML</code> porque algunas frases contienen negritas. Es aceptable porque las traducciones forman parte del código de la web. Con textos enviados por usuarios sería una vulnerabilidad, y habría que usar <code>textContent</code>.</p>
+<h2>Elegir el idioma inicial</h2>
+<p>Primero se respeta la elección guardada. Si no hay ninguna, se mira el idioma del navegador: español o catalán muestran la versión en español, y el resto, la versión en inglés.</p>
+<h2>Modo oscuro sin parpadeo</h2>
+<p>Si el tema se aplica en un script al final de la página, quien prefiere el tema claro puede ver un destello oscuro antes del cambio. La solución es un script muy corto dentro de <code>&lt;head&gt;</code>, que se ejecuta antes de que el navegador pinte:</p>
+<pre tabindex="0"><code>try {
+  var t = localStorage.getItem('theme');
+  if (!t) t = matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+} catch (e) {}</code></pre>
+<p>El <code>try</code> está ahí porque <code>localStorage</code> puede lanzar una excepción si el navegador bloquea el almacenamiento. En ese caso, la página se queda con el tema oscuro por defecto.</p>
+<p>En el CSS, los colores son variables. El tema claro redefine esas variables bajo <code>:root[data-theme="light"]</code>, sin duplicar los estilos de cada componente.</p>
+<h2>Lo que se pierde</h2>
+<p>Las dos versiones comparten la misma dirección, así que no se puede enlazar directamente a la página en inglés ni indicar a los buscadores que existe. Si el tráfico internacional fuera importante, generaría una página por idioma, con su propia URL y etiquetas <code>hreflang</code>.</p>
+<p>Tampoco hay ninguna herramienta que avise de una clave sin traducir. En una web pequeña se controla a mano; en un proyecto grande, preferiría una librería o, al menos, una prueba automática que compare las claves de ambos idiomas.</p>
+<p><a href="/blog/">← Todos los artículos</a></p>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 José Luis Fernández Solís</p>
+      <nav class="footer__links" aria-label="Pie"><a href="/blog/">Blog</a><a href="/privacidad.html">Privacidad</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

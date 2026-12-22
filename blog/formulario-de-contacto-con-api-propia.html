@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Un formulario de contacto que no pierde mensajes</title>
+  <meta name="description" content="Cómo está hecho el formulario de contacto de mi web: validación doble, campo trampa contra bots, límite por IP y guardar el mensaje antes de enviar el email." />
+  <link rel="canonical" href="https://joseluisportfolio.netlify.app/blog/formulario-de-contacto-con-api-propia" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Un formulario de contacto que no pierde mensajes" />
+  <meta property="og:description" content="Cómo está hecho el formulario de contacto de mi web: validación doble, campo trampa contra bots, límite por IP y guardar el mensaje antes de enviar el email." />
+  <meta property="og:url" content="https://joseluisportfolio.netlify.app/blog/formulario-de-contacto-con-api-propia" />
+  <meta property="og:image" content="https://joseluisportfolio.netlify.app/assets/img/profile.jpg" />
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":"Un formulario de contacto que no pierde mensajes","description":"Cómo está hecho el formulario de contacto de mi web: validación doble, campo trampa contra bots, límite por IP y guardar el mensaje antes de enviar el email.","datePublished":"2026-12-22","inLanguage":"es","mainEntityOfPage":"https://joseluisportfolio.netlify.app/blog/formulario-de-contacto-con-api-propia","author":{"@type":"Person","name":"José Luis Fernández Solís","url":"https://joseluisportfolio.netlify.app/"}}
+  </script>
+  <meta name="google-adsense-account" content="ca-pub-1775042615064435" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1775042615064435" crossorigin="anonymous"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="page-bar">
+    <div class="container page-bar__inner">
+      <a href="/" class="logo" aria-label="Inicio"><span class="logo__mark">JL</span><span class="logo__text">fernandez<span class="accent">.dev</span></span></a>
+      <nav aria-label="Principal">
+        <a href="/">Portfolio</a>
+        <a href="/blog/" aria-current="page">Blog</a>
+        <a href="/cv.html">CV</a>
+        <a href="/#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container page-main">
+    <article class="prose">
+<h1>Un formulario de contacto que no pierde mensajes</h1>
+<p class="prose__meta">José Luis Fernández · <time datetime="2026-12-22">22 de diciembre de 2026</time></p>
+<p>Un formulario de contacto parece trivial hasta que un mensaje se pierde sin que nadie se entere. El de esta web empezó usando el sistema de formularios de Netlify y después pasó a una API propia, <code>/api/contact</code>. Estas son las decisiones que hay detrás.</p>
+<h2>Guardar primero, avisar después</h2>
+<p>El error más peligroso es depender del correo: si el proveedor falla en ese momento, el mensaje desaparece. Aquí el orden es el contrario. Primero se guarda el mensaje y después se intenta enviar el aviso:</p>
+<pre tabindex="0"><code>await store.setJSON(`messages/${id}`, { name, email, message, at, ip });
+
+const emailed = await sendEmail({ name, email, message, at });
+return json({ ok: true, emailed }, { status: 201 });</code></pre>
+<p>Si el email falla, la función <code>sendEmail</code> registra el error y devuelve <code>false</code> en lugar de lanzar una excepción. El visitante ve que su mensaje se ha recibido, y es verdad: está guardado. A cambio, hay que revisar el almacén de vez en cuando y no fiarse solo de la bandeja de entrada.</p>
+<h2>Cada mensaje, en su propia clave</h2>
+<p>La clave combina la fecha en formato ISO con un fragmento aleatorio. Así, las claves siguen el orden de llegada y dos envíos simultáneos no se pisan, porque cada uno escribe en una clave distinta.</p>
+<pre tabindex="0"><code>const at = new Date(now).toISOString();
+const id = `${at.replace(/[:.]/g, '-')}_${randomUUID().slice(0, 8)}`;</code></pre>
+<h2>Un campo trampa para los bots</h2>
+<p>El formulario incluye un campo llamado <code>website</code> que las personas no ven. Muchos bots rellenan todos los campos que encuentran, así que, si llega con contenido, el mensaje se descarta.</p>
+<pre tabindex="0"><code>if (body.website) return json({ ok: true });</code></pre>
+<p>La respuesta es un éxito falso a propósito: si devolviera un error, el bot tendría una pista de que debe cambiar algo. Eso sí, el campo debe quedar fuera del orden de tabulación y oculto a los lectores de pantalla, para que nadie lo rellene por accidente.</p>
+<h2>Límite de envíos</h2>
+<p>Cada dirección IP puede enviar tres mensajes cada diez minutos. Para contarlos se guarda un hash con sal de la IP, no la IP en claro. Conviene no exagerar lo que aporta: hay unos 4.300 millones de direcciones IPv4, y quien conozca la sal puede probarlas todas. La sal debe ser secreta y estar en una variable de entorno, y el resultado sigue siendo un dato que hay que mencionar en la política de privacidad.</p>
+<h2>Validar dos veces no es repetirse</h2>
+<p>El navegador comprueba el nombre, el email y la longitud del mensaje para avisar al instante. El servidor repite las comprobaciones porque cualquiera puede llamar a la API sin pasar por el formulario. La primera validación es comodidad; la segunda es seguridad.</p>
+<p>También hay un plan B: si el envío falla, la página ofrece un enlace que abre el correo del visitante con el mensaje ya escrito, para que no tenga que repetirlo.</p>
+<p><a href="/blog/">← Todos los artículos</a></p>
+    </article>
+  </main>
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p>© 2026 José Luis Fernández Solís</p>
+      <nav class="footer__links" aria-label="Pie"><a href="/blog/">Blog</a><a href="/privacidad.html">Privacidad</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

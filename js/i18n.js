@@ -138,6 +138,8 @@ window.I18N_EN = {
   "form.err_rate": "Too many messages in a row. Please try again in a few minutes.",
   "form.err_send": "The message couldn't be sent.",
   "form.err_mailto": "Send it from your email app",
+  "form.privacy": "I will only use your details to reply to you and prevent abuse. <a href=\"/privacidad.html\">Privacy policy (in Spanish)</a>.",
+  "footer.privacy": "Privacy",
   "footer.made": "Hand-crafted with HTML, CSS and JavaScript"
 };
 
